@@ -1,5 +1,6 @@
 <?php
-// Database configuration
+
+//Database configuration
 // class DatabaseConfig {
 //     private $host = 'boganto-aurora.cluster-cdk0ug8eg3rn.ap-south-1.rds.amazonaws.com';
 //     private $db_name = 'blog';
