@@ -94,6 +94,9 @@ export const blogAPI = {
   
   // Delete blog (admin)
   deleteBlog: (id) => {
+    if (!id) {
+      return Promise.reject({ error: 'Blog ID is required for deletion' })
+    }
     return api.delete(`/api/admin/blogs?id=${id}`)
   }
 }
@@ -135,30 +138,42 @@ export const bannerAPI = {
   },
   
   deleteBanner: (id) => {
+    if (!id) {
+      return Promise.reject({ error: 'Banner ID is required for deletion' })
+    }
     return api.delete(`/api/admin/banners?id=${id}`)
   }
 }
 
 // Utility functions
 export const utils = {
-  // Get full image URL using dynamic BASE_URL
+  // Get full image URL using dynamic BASE_URL - production-ready
   getImageUrl: (imagePath) => {
-    const baseUrl = process.env.NODE_ENV === 'production' ? BASE_URL : 'http://localhost:5173';
-
-    console.log('BASE_URL in getImageUrl:', baseUrl);
+    // Use environment-specific base URL with proper fallback
+    const baseUrl = process.env.BACKEND_URL || 
+                    (typeof window !== 'undefined' && window.location.origin) || 
+                    'https://boganto.com';
     
-    if (!imagePath) return '';
-    if (imagePath.startsWith('http')) return imagePath;
+    // Return empty string if no image path provided
+    if (!imagePath || imagePath === null || imagePath === 'null') {
+      return '';
+    }
+    
+    // If already a full URL, return as-is
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+      return imagePath;
+    }
     
     // Remove leading slash if present
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
     
+    // Construct full absolute URL
     // If already starts with uploads/, just prepend BASE_URL
     if (cleanPath.startsWith('uploads/')) {
       return `${baseUrl}/${cleanPath}`;
     }
     
-    // Otherwise prepend uploads/
+    // Otherwise prepend uploads/ folder
     return `${baseUrl}/uploads/${cleanPath}`;
   },
 
